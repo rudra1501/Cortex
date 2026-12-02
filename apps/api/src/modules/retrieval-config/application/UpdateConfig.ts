@@ -46,6 +46,22 @@ export class UpdateConfig {
 
     // Validate the state the row will be in *after* this update, not just the
     // fields present in the request body.
+    const effectiveChunkSize =
+      input.chunkSize ?? config.chunkSize;
+
+    const effectiveChunkOverlap =
+      input.chunkOverlap ??
+      config.chunkOverlap;
+
+    if (
+      effectiveChunkOverlap >=
+      effectiveChunkSize
+    ) {
+      throw new Error(
+        `chunkOverlap (${effectiveChunkOverlap}) must be strictly less than chunkSize (${effectiveChunkSize})`,
+      );
+    }
+
     const effectiveTopK =
       input.topK ?? config.topK;
 
@@ -118,6 +134,11 @@ export class UpdateConfig {
       // Compare-and-set guard: the values above were validated against these
       // persisted values, so the write must not land if they changed.
       {
+        chunkSize: config.chunkSize,
+
+        chunkOverlap:
+          config.chunkOverlap,
+
         topK: config.topK,
 
         rerankCandidateK:

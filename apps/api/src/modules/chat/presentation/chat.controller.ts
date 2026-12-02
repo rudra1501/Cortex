@@ -30,6 +30,21 @@ export const chatController = {
     try {
       const body = askQuestionSchema.parse(request.body);
 
+      const sessionRepository = createChatSessionRepository();
+      const session = await sessionRepository.findById(body.sessionId);
+
+      if (!session) {
+        return reply.status(404).send({
+          message: "Chat session not found",
+        });
+      }
+
+      if (session.userId !== request.user.userId) {
+        return reply.status(403).send({
+          message: "Forbidden",
+        });
+      }
+
       const generateAnswer = createGenerateAnswerUseCase();
 
       const response = await generateAnswer.execute({

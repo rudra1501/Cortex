@@ -59,6 +59,8 @@ type UpdateCall = {
   id: string;
   data: Record<string, unknown>;
   expected?: {
+    chunkSize?: number;
+    chunkOverlap?: number;
     topK: number;
     rerankCandidateK: number;
     enableReranking: boolean;
@@ -197,6 +199,8 @@ test("CV-4b: a matching partial topK update is accepted and validated against pe
   assert.equal(calls.length, 1);
   assert.equal(calls[0]?.data.topK, 15);
   assert.deepEqual(calls[0]?.expected, {
+    chunkSize: 1000,
+    chunkOverlap: 200,
     topK: 5,
     rerankCandidateK: 20,
     enableReranking: true,
@@ -317,4 +321,52 @@ test("CV-10: the request schema accepts the reranking fields and keeps them opti
 
   assert.throws(() => updateConfigSchema.parse({ enableReranking: "yes" }));
   assert.throws(() => updateConfigSchema.parse({ rerankCandidateK: 2.5 }));
+});
+
+// ---------------------------------------------------------------------------
+// CV-11 / CV-12: chunkOverlap < chunkSize validation
+// ---------------------------------------------------------------------------
+test("CV-11: chunkOverlap >= chunkSize is rejected by the request schema when both provided", () => {
+  assert.throws(
+    () => updateConfigSchema.parse({ chunkSize: 200, chunkOverlap: 200 }),
+    /chunkOverlap must be strictly less than chunkSize/,
+  );
+
+  assert.throws(
+    () => updateConfigSchema.parse({ chunkSize: 200, chunkOverlap: 250 }),
+    /chunkOverlap must be strictly less than chunkSize/,
+  );
+
+  assert.deepEqual(
+    updateConfigSchema.parse({ chunkSize: 200, chunkOverlap: 199 }),
+    { chunkSize: 200, chunkOverlap: 199 },
+  );
+});
+
+test("CV-12: partial update making chunkOverlap >= chunkSize is rejected by UpdateConfig", async () => {
+  const { repository, calls } = fakeRepository(
+    persistedConfig({ chunkSize: 300, chunkOverlap: 200 }),
+  );
+
+  await assert.rejects(
+    () =>
+      new UpdateConfig(repository).execute({
+        id: "config-1",
+        userId: "user-1",
+        chunkSize: 200,
+      }),
+    /chunkOverlap \(200\) must be strictly less than chunkSize \(200\)/,
+  );
+
+  await assert.rejects(
+    () =>
+      new UpdateConfig(repository).execute({
+        id: "config-1",
+        userId: "user-1",
+        chunkOverlap: 300,
+      }),
+    /chunkOverlap \(300\) must be strictly less than chunkSize \(300\)/,
+  );
+
+  assert.equal(calls.length, 0);
 });

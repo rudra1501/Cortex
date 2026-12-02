@@ -26,14 +26,8 @@ export class UploadDocument {
     const storagePath = await this.fileStorage.save(input.file);
 
     // Find existing retrieval config or create one with defaults.
-    let retrievalConfig =
-      await this.retrievalConfigRepository.findByUserId(input.userId);
-
-    if (!retrievalConfig) {
-      retrievalConfig = await this.retrievalConfigRepository.create({
-        userId: input.userId,
-      });
-    }
+    const retrievalConfig =
+      await this.retrievalConfigRepository.findOrCreateByUserId(input.userId);
 
     const document = await this.documentRepository.create({
       title: input.title,

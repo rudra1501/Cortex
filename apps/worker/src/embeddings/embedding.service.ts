@@ -30,6 +30,12 @@ export class EmbeddingService
       throw new Error("Embedding generation returned no values");
     }
 
+    if (values.length !== 3072) {
+      throw new Error(
+        `Invalid embedding dimensions: expected 3072, received ${values.length}`,
+      );
+    }
+
     return values;
   }
 }

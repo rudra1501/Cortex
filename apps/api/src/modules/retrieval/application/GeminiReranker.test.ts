@@ -438,8 +438,22 @@ test("TR-5g: successful reranking logs completion only", async () => {
       ["b", "a"],
     );
     assert.ok(
-      lines.some((line) => line.includes("Gemini call completed")),
-      `expected a completion log, got: ${lines.join(" | ")}`,
+      lines.some(
+        (line) =>
+          line.includes("[RERANKER] starting") &&
+          line.includes("deadline=") &&
+          !line.includes("timeout="),
+      ),
+      `expected unambiguous start log with deadline=, got: ${lines.join(" | ")}`,
+    );
+    assert.ok(
+      lines.some(
+        (line) =>
+          line.includes("Gemini call completed") &&
+          line.includes("reordered=true") &&
+          line.includes("moved=2/2"),
+      ),
+      `expected a completion log with reordering details, got: ${lines.join(" | ")}`,
     );
     assert.equal(
       lines.some(

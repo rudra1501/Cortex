@@ -10,8 +10,6 @@ export class CreateConfig {
   ) {}
 
   async execute(userId: string) {
-    return this.repository.create({
-      userId,
-    });
+    return this.repository.findOrCreateByUserId(userId);
   }
 }

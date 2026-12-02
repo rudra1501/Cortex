@@ -26,22 +26,13 @@ export class ReprocessDocument {
       throw new Error("Document has no stored file and cannot be reprocessed");
     }
 
-    let retrievalConfig =
-      await this.retrievalConfigRepository.findByUserId(userId);
-
-    if (!retrievalConfig) {
-      retrievalConfig = await this.retrievalConfigRepository.create({ userId });
-    }
-
-    await prisma.chunk.deleteMany({
-      where: { documentId: id },
-    });
+    const retrievalConfig =
+      await this.retrievalConfigRepository.findOrCreateByUserId(userId);
 
     await prisma.document.update({
       where: { id },
       data: {
         status: "PENDING",
-        rawText: null,
         processingStartedAt: null,
         processedAt: null,
         errorMessage: null,

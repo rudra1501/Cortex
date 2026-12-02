@@ -38,7 +38,7 @@ model User {
 
   documents        Document[]
   chatSessions     ChatSession[]
-  retrievalConfigs RetrievalConfig[]
+  retrievalConfig  RetrievalConfig?
 }
 
 model Document {
@@ -117,7 +117,7 @@ model ChatMessage {
 model RetrievalConfig {
   id String @id @default(cuid())
 
-  userId String
+  userId String @unique
   user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   chunkSize Int @default(1000)
