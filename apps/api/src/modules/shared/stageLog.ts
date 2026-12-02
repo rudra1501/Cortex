@@ -20,6 +20,18 @@ export function isVerboseDebugEnabled(): boolean {
   );
 }
 
+const VERBOSE_ONLY_STAGES = new Set([
+  "message.user.save",
+  "message.assistant.save",
+  "config.load",
+  "embed.gemini",
+  "db.vector",
+  "db.fts",
+  "retrieval.combined",
+  "context.build",
+  "prompt.build",
+]);
+
 /**
  * Emit one structured log line for a pipeline stage.
  *
@@ -33,6 +45,10 @@ export function stageLog(
   data: Record<string, string | number | boolean | undefined>,
 ): void {
   if (process.env.ENABLE_PERF_LOGS === "false") {
+    return;
+  }
+
+  if (VERBOSE_ONLY_STAGES.has(stage) && !isVerboseDebugEnabled()) {
     return;
   }
 

@@ -184,22 +184,23 @@ export class GeminiReranker implements Reranker {
     const promptCandidates = candidates.slice(0, this.maxCandidates);
     const remainder = candidates.slice(promptCandidates.length);
 
-    console.log(
-      `[RERANKER] reranking ${promptCandidates.length}/${candidates.length} candidates (timeout=${this.timeoutMs}ms)`,
-    );
-
     const userPrompt = buildUserPrompt(query, promptCandidates, this.maxCharsPerChunk);
     const approxTokens = Math.ceil(userPrompt.length / 4);
 
     try {
-      const text = await this.requestRanking(query, promptCandidates, userPrompt);
+      const text = await this.requestRanking(
+        query,
+        promptCandidates,
+        userPrompt,
+        candidates.length,
+      );
 
       const permutation = parsePermutation(text, promptCandidates.length);
 
       if (!permutation) {
         const dur = elapsed(startedAt);
         console.log(
-          `[RERANKER] fallback: invalid response — using original order (latency=${dur}ms)`,
+          `[RERANKER] fallback: type=invalid_response — using original order (latency=${dur}ms)`,
         );
 
         stageLog(requestId, "rerank", {
@@ -223,16 +224,13 @@ export class GeminiReranker implements Reranker {
       }
 
       const reranked = permutation.map((index) => promptCandidates[index]!);
-
-      if (remainder.length > 0) {
-        console.log(
-          `[RERANKER] appended ${remainder.length} candidate(s) beyond the ${this.maxCandidates}-candidate cap in retrieval order`,
-        );
-      }
+      const moved = permutation.filter((origIdx, newIdx) => origIdx !== newIdx).length;
+      const reordered = moved > 0;
+      const appendedPart = remainder.length > 0 ? `, appended=${remainder.length}` : "";
 
       const dur = elapsed(startedAt);
       console.log(
-        `[RERANKER] valid permutation, reordered successfully (latency=${dur}ms)`,
+        `[RERANKER] Gemini call completed (reordered=${reordered}, moved=${moved}/${promptCandidates.length}${appendedPart}, latency=${dur}ms)`,
       );
 
       stageLog(requestId, "rerank", {
@@ -295,6 +293,7 @@ export class GeminiReranker implements Reranker {
     query: string,
     candidates: RetrievedChunk[],
     userPrompt?: string,
+    totalCandidates?: number,
   ): Promise<string | undefined> {
     const controller = new AbortController();
 
@@ -308,7 +307,7 @@ export class GeminiReranker implements Reranker {
     // Diagnostics only: model, sizes and timings. Never the query, passage
     // text or credentials.
     console.log(
-      `[RERANKER] Gemini call starting (model=${RERANK_MODEL}, candidates=${candidates.length}, timeout=${this.timeoutMs}ms)`,
+      `[RERANKER] starting (model=${RERANK_MODEL}, candidates=${candidates.length}/${totalCandidates ?? candidates.length}, deadline=${this.timeoutMs}ms)`,
     );
 
     const request = this.client.models.generateContent({
@@ -372,10 +371,6 @@ export class GeminiReranker implements Reranker {
 
     try {
       const response = await Promise.race([request, timeout]);
-
-      console.log(
-        `[RERANKER] Gemini call completed (elapsed=${elapsed(callStartedAt)}ms)`,
-      );
 
       return response.text;
     } catch (error) {

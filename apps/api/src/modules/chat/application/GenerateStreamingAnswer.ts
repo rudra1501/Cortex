@@ -61,10 +61,7 @@ export class GenerateStreamingAnswer {
       await this.embedQuery.execute(question, requestId);
 
     const tConfig0 = performance.now();
-    let config = await this.configRepository.findByUserId(userId);
-    if (!config) {
-      config = await this.configRepository.create({ userId });
-    }
+    const config = await this.configRepository.findOrCreateByUserId(userId);
     stageLog(requestId, "config.load", {
       durationMs: elapsed(tConfig0),
     });

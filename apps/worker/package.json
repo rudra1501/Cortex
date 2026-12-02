@@ -5,7 +5,8 @@
   "main": "index.js",
   "scripts": {
     "dev": "tsx watch src/main.ts",
-    "start": "node dist/src/main.js"
+    "start": "node dist/src/main.js",
+    "test": "tsx --test src/chunking/fixed-size.chunker.test.ts src/parsers/parser.factory.test.ts src/processors/document.processor.test.ts"
   },
   "keywords": [],
   "author": "",

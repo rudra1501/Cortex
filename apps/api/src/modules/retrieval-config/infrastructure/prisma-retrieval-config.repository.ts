@@ -18,8 +18,20 @@ export class PrismaRetrievalConfigRepository {
   }
 
   async findByUserId(userId: string) {
-    return prisma.retrievalConfig.findFirst({
+    return prisma.retrievalConfig.findUnique({
       where: {
+        userId,
+      },
+    });
+  }
+
+  async findOrCreateByUserId(userId: string) {
+    return prisma.retrievalConfig.upsert({
+      where: {
+        userId,
+      },
+      update: {},
+      create: {
         userId,
       },
     });
@@ -51,6 +63,10 @@ export class PrismaRetrievalConfigRepository {
      * a single-statement compare-and-set — no transaction is required.
      */
     expected?: {
+      chunkSize?: number;
+
+      chunkOverlap?: number;
+
       topK: number;
 
       rerankCandidateK: number;

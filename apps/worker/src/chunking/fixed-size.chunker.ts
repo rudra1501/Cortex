@@ -5,7 +5,17 @@ export class FixedSizeChunker implements ChunkingStrategy {
   constructor(
     private readonly chunkSize = 1000,
     private readonly overlap = 200,
-  ) {}
+  ) {
+    if (this.chunkSize <= 0) {
+      throw new Error(`chunkSize (${this.chunkSize}) must be > 0`);
+    }
+
+    if (this.overlap < 0 || this.overlap >= this.chunkSize) {
+      throw new Error(
+        `chunkOverlap (${this.overlap}) must be >= 0 and < chunkSize (${this.chunkSize})`,
+      );
+    }
+  }
 
   chunk(text: string): Chunk[] {
     const chunks: Chunk[] = [];
