@@ -13,12 +13,28 @@ export default async function chatRoutes(
     chatController.ask,
   );
 
+  app.get(
+    "/sessions",
+    {
+      preHandler: [app.authenticate],
+    },
+    chatController.listSessions,
+  );
+
   app.post(
     "/sessions",
     {
       preHandler: [app.authenticate],
     },
     chatController.createSession,
+  );
+
+  app.get(
+    "/sessions/:id/messages",
+    {
+      preHandler: [app.authenticate],
+    },
+    chatController.getMessages,
   );
 
   app.post(

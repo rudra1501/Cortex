@@ -110,7 +110,11 @@ export const documentController = {
           title: document.title,
           description: document.description,
           status: document.status,
+          mimeType: document.mimeType,
+          errorMessage: document.errorMessage,
+          processedAt: document.processedAt,
           createdAt: document.createdAt,
+          updatedAt: document.updatedAt,
         })),
       );
     } catch {
@@ -136,7 +140,11 @@ export const documentController = {
         title: document.title,
         description: document.description,
         status: document.status,
+        mimeType: document.mimeType,
+        errorMessage: document.errorMessage,
+        processedAt: document.processedAt,
         createdAt: document.createdAt,
+        updatedAt: document.updatedAt,
       });
     } catch (error) {
       if (error instanceof Error) {
@@ -172,7 +180,11 @@ export const documentController = {
         title: document.title,
         description: document.description,
         status: document.status,
+        mimeType: document.mimeType,
+        errorMessage: document.errorMessage,
+        processedAt: document.processedAt,
         createdAt: document.createdAt,
+        updatedAt: document.updatedAt,
       });
     } catch (error) {
       if (error instanceof Error) {

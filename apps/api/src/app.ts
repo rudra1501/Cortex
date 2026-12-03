@@ -1,4 +1,5 @@
 import Fastify from "fastify";
+import cors from "@fastify/cors";
 import jwtPlugin from "./plugins/jwt.js";
 import authRoutes from "./modules/auth/presentation/auth.routes.js";
 import authenticatePlugin from "./plugins/authenticate.js";
@@ -10,6 +11,17 @@ import retrievalConfigRoutes from "./modules/retrieval-config/presentation/retri
 
 const app = Fastify({
   logger: true,
+});
+
+const allowedOrigins = (process.env.CORS_ORIGIN ?? "http://localhost:3000")
+  .split(",")
+  .map((origin) => origin.trim())
+  .filter(Boolean);
+
+await app.register(cors, {
+  origin: allowedOrigins,
+  methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+  allowedHeaders: ["Content-Type", "Authorization"],
 });
 
 await app.register(jwtPlugin);
