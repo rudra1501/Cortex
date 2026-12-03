@@ -161,21 +161,3 @@ NEXT_PUBLIC_API_URL=http://localhost:3001
 ```
 
 ---
-
-## Project Milestones
-
-```text
-✅ M0 — Project Scaffold
-
-✅ M1 — Authentication & Document Management
-
-✅ M2 — Document Ingestion Pipeline
-
-✅ M3 — Retrieval Pipeline
-
-✅ M4 — Configurable Retrieval & Context Engineering
-
-✅ M5 — Hybrid Retrieval & Reranking
-
-✅ M6 — Web Frontend
-```
