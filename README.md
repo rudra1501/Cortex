@@ -36,6 +36,7 @@ Generation
 - Google Gemini
 - Docker
 - Next.js
+- Tailwind CSS
 
 ---
 
@@ -50,7 +51,7 @@ Generation
 
 ### Document Ingestion
 
-- PDF and Markdown uploads
+- PDF, Markdown, and plain text uploads
 - Local file storage
 - Background processing with BullMQ
 - Text extraction
@@ -58,24 +59,31 @@ Generation
 - Embedding generation
 - Vector storage with pgvector
 - Document status tracking
-- Document reprocessing(if the chunking strategy is changed)
+- Document reprocessing (if the chunking settings are changed)
 
 ### Retrieval
 
 - Query embeddings
-- Configurable vector search
-- Configurable Top-K
-- Configurable similarity threshold
+- Configurable vector search, full-text search (FTS), and hybrid search (RRF)
+- Configurable Top-K and similarity threshold
+- Optional Gemini reranking with candidate pool sizing
 - Retrieval strategy abstraction
 - Context construction
 - Prompt building
 
 ### Chat
 
-- Chat sessions
+- Chat sessions and message history
 - Persistent chat messages
 - Server-Sent Events (SSE) streaming
-- Source citations
+- Retrieved source citations
+
+### Web Interface
+
+- Login and registration (`/login`, `/register`) with automatic access token refresh
+- Document upload, live status polling, editing, reprocessing, and deletion (`/documents`)
+- Multi-session chat with SSE streaming and expandable retrieved sources (`/chat`)
+- Retrieval and chunking configuration UI (`/settings`)
 
 ---
 
@@ -134,6 +142,7 @@ REDIS_HOST=
 REDIS_PORT=
 UPLOAD_DIR=
 GEMINI_API_KEY=
+CORS_ORIGIN=http://localhost:3000
 ```
 
 ### `apps/worker/.env`
@@ -143,6 +152,12 @@ DATABASE_URL=
 REDIS_HOST=
 REDIS_PORT=
 GEMINI_API_KEY=
+```
+
+### `apps/web/.env.local`
+
+```env
+NEXT_PUBLIC_API_URL=http://localhost:3001
 ```
 
 ---
@@ -160,5 +175,7 @@ GEMINI_API_KEY=
 
 ✅ M4 — Configurable Retrieval & Context Engineering
 
-🚧 M5 — Hybrid Retrieval & Reranking
+✅ M5 — Hybrid Retrieval & Reranking
+
+✅ M6 — Web Frontend
 ```
