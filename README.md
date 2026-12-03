@@ -159,5 +159,3 @@ GEMINI_API_KEY=
 ```env
 NEXT_PUBLIC_API_URL=http://localhost:3001
 ```
-
----
