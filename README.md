@@ -142,7 +142,7 @@ REDIS_HOST=
 REDIS_PORT=
 UPLOAD_DIR=
 GEMINI_API_KEY=
-CORS_ORIGIN=http://localhost:3000
+CORS_ORIGIN=
 ```
 
 ### `apps/worker/.env`
@@ -157,5 +157,5 @@ GEMINI_API_KEY=
 ### `apps/web/.env.local`
 
 ```env
-NEXT_PUBLIC_API_URL=http://localhost:3001
+NEXT_PUBLIC_API_URL=
 ```
