@@ -1,5 +1,8 @@
 import type { EmbedQuery } from "../../retrieval/application/EmbedQuery.js";
-import type { ContextBuilder } from "../../retrieval/application/ContextBuilder.js";
+import type {
+  ContextBuilder,
+  ContextSource,
+} from "../../retrieval/application/ContextBuilder.js";
 import type { Reranker } from "../../retrieval/application/Reranker.js";
 import {
   applyReranking,
@@ -23,6 +26,12 @@ type GenerateStreamingAnswerInput = {
   requestId?: string;
 };
 
+export type ChatStreamEvent =
+  | { type: "sources"; sources: ContextSource[] }
+  | { type: "delta"; text: string }
+  | { type: "done" }
+  | { type: "error"; message: string };
+
 export class GenerateStreamingAnswer {
   private readonly strategy =
     new GeminiGenerationStrategy();
@@ -44,7 +53,7 @@ export class GenerateStreamingAnswer {
     userId,
     sessionId,
     requestId,
-  }: GenerateStreamingAnswerInput) {
+  }: GenerateStreamingAnswerInput): AsyncGenerator<ChatStreamEvent> {
     const tRequest0 = performance.now();
 
     const tUserMsg0 = performance.now();
@@ -112,6 +121,8 @@ export class GenerateStreamingAnswer {
       approxTokens: Math.ceil(prompt.length / 4),
     });
 
+    yield { type: "sources", sources: context.sources };
+
     let assistantResponse = "";
     const tGen0 = performance.now();
     let firstTokenMs: number | undefined;
@@ -128,7 +139,7 @@ export class GenerateStreamingAnswer {
 
       assistantResponse += chunk;
 
-      yield chunk;
+      yield { type: "delta", text: chunk };
     }
 
     const genDurationMs = elapsed(tGen0);
@@ -152,5 +163,7 @@ export class GenerateStreamingAnswer {
     stageLog(requestId, "request.total", {
       durationMs: elapsed(tRequest0),
     });
+
+    yield { type: "done" };
   }
 }
