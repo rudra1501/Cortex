@@ -104,8 +104,9 @@ export function UploadDropzone({
   return (
     <form
       onSubmit={handleSubmit}
-      className="rounded-xl border border-zinc-800 bg-[#111113] p-4"
+      className="border-b border-zinc-800 pb-6"
     >
+      <h2 className="mb-3 text-sm font-medium text-zinc-100">Upload</h2>
       <div
         onDragOver={(e) => {
           e.preventDefault();
@@ -122,10 +123,10 @@ export function UploadDropzone({
             fileInputRef.current?.click();
           }
         }}
-        className={`flex cursor-pointer flex-col items-center justify-center rounded-lg border border-dashed px-4 py-6 text-center transition-colors ${
+        className={`flex cursor-pointer items-center justify-between gap-3 rounded-md border border-dashed px-4 py-3 text-left transition-colors ${
           dragging
             ? "border-blue-500 bg-blue-950/20"
-            : "border-zinc-700 bg-zinc-900/40 hover:border-zinc-600 hover:bg-zinc-900/70"
+            : "border-zinc-700/80 bg-zinc-900/40 hover:border-zinc-600 hover:bg-zinc-900/70"
         }`}
       >
         <input
@@ -135,37 +136,36 @@ export function UploadDropzone({
           className="hidden"
           onChange={(e) => selectFile(e.target.files?.[0] ?? null)}
         />
-        <UploadIcon className="mb-2 h-5 w-5 text-zinc-400" />
-        {file ? (
-          <div className="text-xs">
-            <p className="font-medium text-zinc-100">{file.name}</p>
-            <p className="mt-0.5 text-zinc-400">
-              {(file.size / 1024).toFixed(1)} KB — click to choose another file
+        <div className="flex min-w-0 items-center gap-3">
+          <UploadIcon className="h-4 w-4 shrink-0 text-zinc-400" />
+          {file ? (
+            <div className="min-w-0 text-xs">
+              <p className="truncate font-medium text-zinc-100">{file.name}</p>
+              <p className="text-zinc-500">{(file.size / 1024).toFixed(1)} KB</p>
+            </div>
+          ) : (
+            <p className="text-xs text-zinc-300">
+              Drop a file or click to browse{" "}
+              <span className="text-zinc-500">(.pdf, .md, .txt · max 20 MB)</span>
             </p>
-          </div>
-        ) : (
-          <div className="text-xs">
-            <p className="font-medium text-zinc-200">
-              Drop a file here, or click to browse
-            </p>
-            <p className="mt-0.5 text-zinc-500">
-              Supports PDF, Markdown (.md), and plain text (.txt) up to 20 MB
-            </p>
-          </div>
+          )}
+        </div>
+        {file && (
+          <span className="shrink-0 text-[11px] text-zinc-400">Change</span>
         )}
       </div>
 
-      <div className="mt-4 grid gap-3 sm:grid-cols-2">
+      <div className="mt-4 grid gap-4 sm:grid-cols-2">
         <Input
           label="Title"
-          placeholder="e.g. Incident Response Handbook"
+          placeholder="Document title"
           value={title}
           onChange={(e) => setTitle(e.target.value)}
           required
         />
         <Input
           label="Description (optional)"
-          placeholder="Short note about this document"
+          placeholder="Optional note"
           value={description}
           onChange={(e) => setDescription(e.target.value)}
         />
@@ -181,8 +181,8 @@ export function UploadDropzone({
       )}
 
       <div className="mt-4 flex justify-end">
-        <Button type="submit" loading={submitting} disabled={!file}>
-          Upload document
+        <Button type="submit" size="sm" loading={submitting} disabled={!file}>
+          Upload
         </Button>
       </div>
     </form>

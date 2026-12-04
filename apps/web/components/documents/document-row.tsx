@@ -101,7 +101,7 @@ export function DocumentRow({
     return (
       <form
         onSubmit={handleSaveEdit}
-        className="rounded-lg border border-zinc-700 bg-zinc-900/70 p-4"
+        className="rounded-md bg-zinc-900/50 p-3.5"
       >
         <div className="grid gap-3 sm:grid-cols-2">
           <Input
@@ -138,7 +138,7 @@ export function DocumentRow({
   }
 
   return (
-    <div className="flex flex-col gap-3 rounded-lg border border-zinc-800 bg-[#111113] p-4 sm:flex-row sm:items-start sm:justify-between">
+    <div className="flex flex-col gap-2 py-3.5 sm:flex-row sm:items-center sm:justify-between">
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-2">
           <h3 className="truncate text-sm font-medium text-zinc-100">

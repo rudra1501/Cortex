@@ -72,7 +72,7 @@ export function SessionSidebar({
             No conversations yet.
           </p>
         ) : (
-          <div className="flex flex-col gap-1">
+          <div className="flex flex-col gap-1.5">
             {sessions.map((session) => {
               const active = session.id === activeSessionId;
               return (
@@ -83,7 +83,7 @@ export function SessionSidebar({
                     onSelect(session.id);
                     onClose?.();
                   }}
-                  className={`flex w-full items-center justify-between gap-2 rounded-md px-2.5 py-2 text-left text-xs transition-colors ${
+                  className={`flex w-full items-center justify-between gap-2 rounded-md px-3 py-2.5 text-left text-xs transition-colors ${
                     active
                       ? "bg-zinc-800 text-zinc-100 font-medium"
                       : "text-zinc-400 hover:bg-zinc-900 hover:text-zinc-200"

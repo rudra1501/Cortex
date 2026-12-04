@@ -5,7 +5,6 @@ import { DocumentRow } from "@/components/documents/document-row";
 import { UploadDropzone } from "@/components/documents/upload-dropzone";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
-import { DocumentIcon } from "@/components/ui/icons";
 import { useToast } from "@/components/ui/toast";
 import { ApiError } from "@/lib/api";
 import {
@@ -186,12 +185,12 @@ export default function DocumentsPage() {
   }, [documents, query]);
 
   return (
-    <div className="mx-auto flex w-full max-w-4xl flex-col gap-6 px-4 py-6 sm:px-6">
-      <div>
-        <h1 className="text-lg font-semibold text-zinc-100">Documents</h1>
-        <p className="mt-1 text-xs text-zinc-400">
-          Upload files to chunk, embed, and index them for retrieval.
-        </p>
+    <div className="mx-auto flex w-full max-w-3xl flex-col gap-7 px-4 py-10 sm:px-6 sm:py-12">
+      <div className="flex items-center justify-between gap-4 border-b border-zinc-800 pb-4">
+        <h1 className="text-base font-semibold text-zinc-100">Documents</h1>
+        <span className="text-xs text-zinc-500">
+          {documents.length} {documents.length === 1 ? "file" : "files"}
+        </span>
       </div>
 
       <UploadDropzone
@@ -203,47 +202,37 @@ export default function DocumentsPage() {
 
       <section className="flex flex-col gap-3">
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-          <h2 className="text-sm font-medium text-zinc-200">
-            Your library ({documents.length})
-          </h2>
+          <h2 className="text-sm font-medium text-zinc-100">Library</h2>
           {documents.length > 0 && (
             <input
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Filter documents…"
+              placeholder="Filter…"
               aria-label="Filter documents"
-              className="h-8 w-full rounded-md border border-zinc-800 bg-zinc-900 px-3 text-xs text-zinc-100 placeholder:text-zinc-500 focus:border-blue-500 focus:outline-none sm:w-56"
+              className="h-8 w-full rounded-md border border-zinc-800 bg-zinc-900 px-3 text-xs text-zinc-100 placeholder:text-zinc-500 focus:border-blue-500 focus:outline-none sm:w-52"
             />
           )}
         </div>
 
         {loading ? (
-          <div className="flex flex-col gap-2">
+          <div className="divide-y divide-zinc-800/80 border-t border-zinc-800/80">
             {[1, 2, 3].map((n) => (
-              <div
-                key={n}
-                className="h-20 animate-pulse rounded-lg border border-zinc-800 bg-[#111113]"
-              />
+              <div key={n} className="h-16 animate-pulse py-3.5" />
             ))}
           </div>
         ) : error ? (
-          <div className="flex items-center justify-between rounded-lg border border-red-900/60 bg-red-950/40 p-4 text-xs text-red-300">
+          <div className="flex items-center justify-between rounded-md border border-red-900/60 bg-red-950/40 p-3 text-xs text-red-300">
             <span>{error}</span>
             <Button variant="secondary" size="sm" onClick={() => void fetchDocuments()}>
               Retry
             </Button>
           </div>
         ) : documents.length === 0 ? (
-          <EmptyState
-            icon={<DocumentIcon className="h-5 w-5" />}
-            title="No documents yet"
-            description="Upload a PDF, Markdown, or text file above to start building your retrieval index."
-          />
+          <EmptyState title="No documents uploaded yet." />
         ) : filteredDocuments.length === 0 ? (
           <EmptyState
-            title="No matching documents"
-            description="Try a different search term or clear your filter."
+            title="No matching documents."
             action={
               <Button variant="secondary" size="sm" onClick={() => setQuery("")}>
                 Clear filter
@@ -251,7 +240,7 @@ export default function DocumentsPage() {
             }
           />
         ) : (
-          <div className="flex flex-col gap-2.5">
+          <div className="divide-y divide-zinc-800/80 border-t border-b border-zinc-800/80">
             {filteredDocuments.map((doc) => (
               <DocumentRow
                 key={doc.id}

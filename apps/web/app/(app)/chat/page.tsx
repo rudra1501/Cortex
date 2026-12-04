@@ -7,7 +7,7 @@ import { MessageList } from "@/components/chat/message-list";
 import { SessionSidebar } from "@/components/chat/session-sidebar";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
-import { ChatIcon, MenuIcon, PlusIcon } from "@/components/ui/icons";
+import { MenuIcon, PlusIcon } from "@/components/ui/icons";
 import { useToast } from "@/components/ui/toast";
 import { ApiError } from "@/lib/api";
 import {
@@ -295,34 +295,25 @@ export default function ChatPage() {
         </div>
 
         {hasReadyDocs === false && (
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-amber-900/50 bg-amber-950/30 px-4 py-2 text-xs text-amber-200">
-            <span>
-              No ready documents indexed yet. Upload and process a document to
-              ground answers in your files.
-            </span>
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-amber-900/50 bg-amber-950/30 px-4 py-1.5 text-xs text-amber-200">
+            <span>No ready documents indexed.</span>
             <Link
               href="/documents"
               className="font-medium text-amber-300 underline underline-offset-2 hover:text-amber-100"
             >
-              Go to Documents
+              Upload document
             </Link>
           </div>
         )}
 
         {messagesLoading ? (
           <div className="flex flex-1 flex-col gap-4 px-6 py-8">
-            <div className="ml-auto h-12 w-48 animate-pulse rounded-xl bg-zinc-900" />
-            <div className="h-28 w-full max-w-2xl animate-pulse rounded-xl bg-[#111113]" />
+            <div className="ml-auto h-10 w-44 animate-pulse rounded-lg bg-zinc-900" />
+            <div className="h-20 w-full max-w-2xl animate-pulse rounded-lg bg-[#111113]" />
           </div>
         ) : messages.length === 0 ? (
           <div className="flex flex-1 items-center justify-center p-6">
-            <div className="w-full max-w-md">
-              <EmptyState
-                icon={<ChatIcon className="h-5 w-5" />}
-                title="Start a conversation"
-                description="Ask a question below. Cortex retrieves relevant document chunks and streams a grounded answer with sources."
-              />
-            </div>
+            <EmptyState title="Ask a question about your documents." />
           </div>
         ) : (
           <MessageList

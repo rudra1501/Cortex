@@ -12,11 +12,11 @@ export function SourcesPanel({ sources }: { sources: ContextSource[] }) {
   }
 
   return (
-    <div className="mt-3 border-t border-zinc-800/80 pt-2.5">
+    <div className="mt-3 pt-1">
       <button
         type="button"
         onClick={() => setOpen((prev) => !prev)}
-        className="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-400 transition-colors hover:text-zinc-200"
+        className="inline-flex items-center gap-1.5 text-xs text-zinc-400 transition-colors hover:text-zinc-200"
         aria-expanded={open}
       >
         <DocumentIcon className="h-3.5 w-3.5" />
@@ -27,11 +27,11 @@ export function SourcesPanel({ sources }: { sources: ContextSource[] }) {
       </button>
 
       {open && (
-        <div className="mt-2.5 flex flex-col gap-2">
+        <div className="mt-2 flex flex-col gap-2">
           {sources.map((source, idx) => (
             <div
               key={`${source.chunkId}-${idx}`}
-              className="rounded-md border border-zinc-800 bg-zinc-950/70 p-2.5"
+              className="rounded-md border border-zinc-800 bg-[#111113] p-2.5"
             >
               <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
                 <span className="font-medium text-zinc-200">

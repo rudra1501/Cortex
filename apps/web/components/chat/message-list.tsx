@@ -42,7 +42,7 @@ export function MessageList({
           if (isUser) {
             return (
               <div key={message.id} className="flex justify-end">
-                <div className="max-w-[85%] rounded-xl border border-zinc-800 bg-zinc-900 px-4 py-2.5 text-sm leading-relaxed text-zinc-100 whitespace-pre-wrap">
+                <div className="max-w-[82%] rounded-lg bg-zinc-800/80 px-3.5 py-2 text-sm leading-relaxed text-zinc-100 whitespace-pre-wrap">
                   {message.content}
                 </div>
               </div>
@@ -50,33 +50,27 @@ export function MessageList({
           }
 
           return (
-            <div key={message.id} className="flex justify-start">
-              <div className="w-full rounded-xl border border-zinc-800/80 bg-[#111113] px-4 py-3.5">
-                <div className="mb-1.5 text-[11px] font-medium text-zinc-500">
-                  Cortex
+            <div key={message.id} className="py-1">
+              {message.content.length === 0 && isStreaming ? (
+                <div className="flex items-center gap-2 text-xs text-zinc-400">
+                  <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-zinc-400" />
+                  <span>Thinking…</span>
                 </div>
+              ) : (
+                <div>
+                  <MarkdownText content={message.content} />
+                  {isStreaming && (
+                    <span
+                      aria-hidden="true"
+                      className="ml-1 inline-block h-3.5 w-1.5 animate-pulse bg-zinc-400 align-middle"
+                    />
+                  )}
+                </div>
+              )}
 
-                {message.content.length === 0 && isStreaming ? (
-                  <div className="flex items-center gap-2 text-xs text-zinc-400">
-                    <span className="h-2 w-2 animate-pulse rounded-full bg-blue-500" />
-                    <span>Retrieving context and generating answer…</span>
-                  </div>
-                ) : (
-                  <div>
-                    <MarkdownText content={message.content} />
-                    {isStreaming && (
-                      <span
-                        aria-hidden="true"
-                        className="ml-1 inline-block h-3.5 w-1.5 animate-pulse bg-zinc-400 align-middle"
-                      />
-                    )}
-                  </div>
-                )}
-
-                {message.sources && message.sources.length > 0 && (
-                  <SourcesPanel sources={message.sources} />
-                )}
-              </div>
+              {message.sources && message.sources.length > 0 && (
+                <SourcesPanel sources={message.sources} />
+              )}
             </div>
           );
         })}

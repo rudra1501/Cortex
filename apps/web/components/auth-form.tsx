@@ -71,22 +71,12 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-[#09090b] px-4 py-12">
-      <div className="w-full max-w-sm rounded-xl border border-zinc-800 bg-[#111113] p-6">
-        <div className="mb-6">
-          <div className="mb-2 flex items-center gap-2">
-            <span className="inline-block h-2.5 w-2.5 rounded-sm bg-blue-500" />
-            <span className="text-xs font-semibold tracking-wider text-zinc-400 uppercase">
-              Cortex
-            </span>
-          </div>
-          <h1 className="text-lg font-semibold text-zinc-100">
-            {isLogin ? "Sign in to your workspace" : "Create your account"}
+      <div className="w-full max-w-sm rounded-lg border border-zinc-800 bg-[#111113] p-6">
+        <div className="mb-5">
+          <div className="mb-1 font-mono text-xs text-zinc-500">cortex</div>
+          <h1 className="text-base font-semibold text-zinc-100">
+            {isLogin ? "Sign in" : "Create account"}
           </h1>
-          <p className="mt-1 text-xs text-zinc-400">
-            {isLogin
-              ? "Access your documents, retrieval settings, and chat sessions."
-              : "Start uploading documents and querying your knowledge base."}
-          </p>
         </div>
 
         <form onSubmit={handleSubmit} className="flex flex-col gap-4" noValidate>

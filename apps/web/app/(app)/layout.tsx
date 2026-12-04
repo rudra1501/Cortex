@@ -40,14 +40,14 @@ export default function AppShellLayout({ children }: { children: ReactNode }) {
   }
 
   const sidebarContent = (
-    <div className="flex h-full flex-col justify-between bg-[#111113] p-3">
+    <div className="flex h-full flex-col justify-between bg-[#0c0c0e] p-4">
       <div>
-        <div className="flex items-center justify-between px-2.5 py-2">
-          <Link href="/chat" className="flex items-center gap-2">
-            <span className="inline-block h-2.5 w-2.5 rounded-sm bg-blue-500" />
-            <span className="text-sm font-semibold tracking-tight text-zinc-100">
-              Cortex
-            </span>
+        <div className="flex items-center justify-between px-3 py-2">
+          <Link
+            href="/chat"
+            className="font-mono text-sm font-semibold tracking-tight text-zinc-100"
+          >
+            cortex
           </Link>
           <button
             type="button"
@@ -59,7 +59,7 @@ export default function AppShellLayout({ children }: { children: ReactNode }) {
           </button>
         </div>
 
-        <nav aria-label="Primary" className="mt-4 flex flex-col gap-1">
+        <nav aria-label="Primary" className="mt-5 flex flex-col gap-2">
           {NAV_ITEMS.map((item) => {
             const active =
               pathname === item.href || pathname.startsWith(`${item.href}/`);
@@ -69,7 +69,7 @@ export default function AppShellLayout({ children }: { children: ReactNode }) {
                 key={item.href}
                 href={item.href}
                 onClick={() => setMobileNavOpen(false)}
-                className={`flex items-center gap-2.5 rounded-md px-2.5 py-2 text-sm transition-colors ${
+                className={`flex items-center gap-3 rounded-md px-3 py-2 text-sm transition-colors ${
                   active
                     ? "bg-zinc-800/90 font-medium text-zinc-100"
                     : "text-zinc-400 hover:bg-zinc-800/50 hover:text-zinc-200"
@@ -83,14 +83,14 @@ export default function AppShellLayout({ children }: { children: ReactNode }) {
         </nav>
       </div>
 
-      <div className="border-t border-zinc-800 pt-3">
-        <div className="truncate px-2.5 pb-2 text-xs text-zinc-400" title={user.email}>
+      <div className="border-t border-zinc-800/80 pt-3">
+        <div className="truncate px-3 pb-2 text-xs text-zinc-500" title={user.email}>
           {user.email}
         </div>
         <button
           type="button"
           onClick={logout}
-          className="flex w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-left text-sm text-zinc-400 transition-colors hover:bg-zinc-800/60 hover:text-zinc-100"
+          className="flex w-full items-center gap-3 rounded-md px-3 py-2 text-left text-sm text-zinc-400 transition-colors hover:bg-zinc-800/60 hover:text-zinc-100"
         >
           <LogoutIcon className="h-4 w-4 shrink-0" />
           <span>Sign out</span>

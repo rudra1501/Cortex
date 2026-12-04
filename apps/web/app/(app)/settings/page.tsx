@@ -15,23 +15,10 @@ import type { RetrievalConfig, RetrievalStrategy } from "@/lib/types";
 const STRATEGIES: {
   value: RetrievalStrategy;
   label: string;
-  hint: string;
 }[] = [
-  {
-    value: "VECTOR",
-    label: "Vector",
-    hint: "Semantic similarity via pgvector embeddings.",
-  },
-  {
-    value: "FTS",
-    label: "Full-Text",
-    hint: "Keyword matching via PostgreSQL full-text search.",
-  },
-  {
-    value: "HYBRID",
-    label: "Hybrid (RRF)",
-    hint: "Fuses vector + full-text rankings with Reciprocal Rank Fusion.",
-  },
+  { value: "VECTOR", label: "Vector" },
+  { value: "FTS", label: "Full-Text" },
+  { value: "HYBRID", label: "Hybrid (RRF)" },
 ];
 
 type FormState = {
@@ -198,48 +185,42 @@ export default function SettingsPage() {
   }
 
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 px-4 py-6 sm:px-6">
-      <div>
-        <h1 className="text-lg font-semibold text-zinc-100">
+    <div className="mx-auto flex min-h-full w-full max-w-2xl flex-col justify-center gap-7 px-4 py-10 sm:px-6 sm:py-12">
+      <div className="flex items-center justify-between gap-4 border-b border-zinc-800 pb-4">
+        <h1 className="text-base font-semibold text-zinc-100">
           Retrieval Settings
         </h1>
-        <p className="mt-1 text-xs text-zinc-400">
-          Configure how documents are chunked during ingestion and how chunks
-          are retrieved during chat.
-        </p>
+        {config && (
+          <Badge tone="neutral">Embedding: {config.embeddingStrategy}</Badge>
+        )}
       </div>
 
       {loading ? (
-        <div className="flex flex-col gap-4">
-          <div className="h-44 animate-pulse rounded-xl border border-zinc-800 bg-[#111113]" />
-          <div className="h-64 animate-pulse rounded-xl border border-zinc-800 bg-[#111113]" />
+        <div className="flex flex-col gap-5">
+          <div className="h-28 animate-pulse rounded-md bg-[#111113]" />
+          <div className="h-44 animate-pulse rounded-md bg-[#111113]" />
         </div>
       ) : loadError || !form || !config ? (
-        <div className="flex items-center justify-between rounded-lg border border-red-900/60 bg-red-950/40 p-4 text-xs text-red-300">
+        <div className="flex items-center justify-between rounded-md border border-red-900/60 bg-red-950/40 p-3 text-xs text-red-300">
           <span>{loadError ?? "Unable to load configuration."}</span>
           <Button variant="secondary" size="sm" onClick={() => void reloadConfig()}>
             Retry
           </Button>
         </div>
       ) : (
-        <form onSubmit={handleSubmit} className="flex flex-col gap-5" noValidate>
+        <form onSubmit={handleSubmit} className="flex flex-col gap-6" noValidate>
           {/* Chunking Section */}
-          <section className="rounded-xl border border-zinc-800 bg-[#111113] p-5">
-            <div className="mb-4 flex items-start justify-between gap-4">
-              <div>
-                <h2 className="text-sm font-medium text-zinc-100">
-                  Document Chunking
-                </h2>
-                <p className="mt-0.5 text-xs text-zinc-400">
-                  Applied to newly uploaded or reprocessed documents.
-                </p>
-              </div>
-              <Badge tone="neutral">Embedding: {config.embeddingStrategy}</Badge>
+          <section className="border-b border-zinc-800 pb-6">
+            <div className="mb-4">
+              <h2 className="text-sm font-medium text-zinc-100">Chunking</h2>
+              <p className="mt-0.5 text-xs text-zinc-500">
+                Applies to new uploads and reprocessed documents.
+              </p>
             </div>
 
             <div className="grid gap-4 sm:grid-cols-2">
               <Input
-                label="Chunk size (characters)"
+                label="Chunk size"
                 type="number"
                 min={1}
                 step={50}
@@ -247,10 +228,9 @@ export default function SettingsPage() {
                 onChange={(e) =>
                   setForm({ ...form, chunkSize: e.target.value })
                 }
-                hint="Default: 1000 characters per chunk."
               />
               <Input
-                label="Chunk overlap (characters)"
+                label="Chunk overlap"
                 type="number"
                 min={0}
                 step={25}
@@ -258,28 +238,22 @@ export default function SettingsPage() {
                 onChange={(e) =>
                   setForm({ ...form, chunkOverlap: e.target.value })
                 }
-                hint="Must be strictly less than chunk size."
               />
             </div>
           </section>
 
           {/* Retrieval & Reranking Section */}
-          <section className="rounded-xl border border-zinc-800 bg-[#111113] p-5">
-            <div className="mb-4">
-              <h2 className="text-sm font-medium text-zinc-100">
-                Retrieval &amp; Reranking
-              </h2>
-              <p className="mt-0.5 text-xs text-zinc-400">
-                Takes effect immediately on all chat queries.
-              </p>
-            </div>
+          <section className="border-b border-zinc-800 pb-6">
+            <h2 className="mb-4 text-sm font-medium text-zinc-100">
+              Retrieval &amp; Reranking
+            </h2>
 
             <div className="flex flex-col gap-5">
               <div>
                 <span className="mb-2 block text-xs font-medium text-zinc-300">
                   Retrieval strategy
                 </span>
-                <div className="grid gap-2 sm:grid-cols-3">
+                <div className="inline-flex rounded-md border border-zinc-800 bg-zinc-900 p-0.5">
                   {STRATEGIES.map((strategy) => {
                     const selected = form.retrievalStrategy === strategy.value;
                     return (
@@ -292,18 +266,13 @@ export default function SettingsPage() {
                             retrievalStrategy: strategy.value,
                           })
                         }
-                        className={`rounded-lg border p-3 text-left transition-colors ${
+                        className={`rounded px-3 py-1.5 text-xs font-medium transition-colors ${
                           selected
-                            ? "border-blue-500 bg-blue-950/30"
-                            : "border-zinc-800 bg-zinc-900/50 hover:border-zinc-700"
+                            ? "bg-zinc-800 text-zinc-100"
+                            : "text-zinc-400 hover:text-zinc-200"
                         }`}
                       >
-                        <div className="text-xs font-medium text-zinc-100">
-                          {strategy.label}
-                        </div>
-                        <div className="mt-1 text-[11px] leading-snug text-zinc-400">
-                          {strategy.hint}
-                        </div>
+                        {strategy.label}
                       </button>
                     );
                   })}
@@ -312,13 +281,12 @@ export default function SettingsPage() {
 
               <div className="grid gap-4 sm:grid-cols-2">
                 <Input
-                  label="Top-K results"
+                  label="Top-K"
                   type="number"
                   min={1}
                   step={1}
                   value={form.topK}
                   onChange={(e) => setForm({ ...form, topK: e.target.value })}
-                  hint="Number of chunks passed to the prompt."
                 />
 
                 <div className="flex flex-col gap-1.5">
@@ -329,11 +297,11 @@ export default function SettingsPage() {
                     >
                       Similarity threshold
                     </label>
-                    <span className="font-mono text-xs text-zinc-200">
+                    <span className="font-mono text-xs text-zinc-300">
                       {Number(form.similarityThreshold || 0).toFixed(2)}
                     </span>
                   </div>
-                  <div className="flex h-9 items-center gap-3">
+                  <div className="flex h-9 items-center">
                     <input
                       id="similarity-threshold"
                       type="range"
@@ -350,21 +318,17 @@ export default function SettingsPage() {
                       className="w-full accent-blue-500"
                     />
                   </div>
-                  <p className="text-xs text-zinc-500">
-                    Minimum cosine similarity (0.00–1.00) for vector matches.
-                  </p>
                 </div>
               </div>
 
-              <div className="rounded-lg border border-zinc-800 bg-zinc-900/50 p-4">
+              <div className="flex flex-col gap-4 pt-1">
                 <div className="flex items-center justify-between gap-4">
                   <div>
-                    <div className="text-xs font-medium text-zinc-100">
-                      Enable LLM Reranking
+                    <div className="text-xs font-medium text-zinc-200">
+                      LLM Reranking
                     </div>
-                    <p className="mt-0.5 text-[11px] text-zinc-400">
-                      Re-orders retrieved candidates with Gemini before building
-                      context (adds ~1–3s latency).
+                    <p className="mt-0.5 text-xs text-zinc-500">
+                      Re-rank retrieved candidates with Gemini.
                     </p>
                   </div>
                   <button
@@ -393,9 +357,9 @@ export default function SettingsPage() {
                 </div>
 
                 {form.enableReranking && (
-                  <div className="mt-4 max-w-xs">
+                  <div className="max-w-xs">
                     <Input
-                      label="Rerank candidate pool (1–30)"
+                      label="Candidate pool (1–30)"
                       type="number"
                       min={1}
                       max={30}
@@ -404,7 +368,6 @@ export default function SettingsPage() {
                       onChange={(e) =>
                         setForm({ ...form, rerankCandidateK: e.target.value })
                       }
-                      hint="Must be ≥ Top-K and at most 30."
                     />
                   </div>
                 )}
@@ -425,6 +388,7 @@ export default function SettingsPage() {
             <Button
               type="button"
               variant="secondary"
+              size="sm"
               disabled={!isDirty || saving}
               onClick={() => setForm(toFormState(config))}
             >
@@ -432,6 +396,7 @@ export default function SettingsPage() {
             </Button>
             <Button
               type="submit"
+              size="sm"
               loading={saving}
               disabled={!isDirty || validationError !== null}
             >

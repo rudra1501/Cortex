@@ -54,7 +54,7 @@ export function MessageComposer({
       onSubmit={handleSubmit}
       className="border-t border-zinc-800 bg-[#09090b] px-4 py-3 sm:px-6"
     >
-      <div className="mx-auto flex max-w-3xl items-end gap-2 rounded-xl border border-zinc-800 bg-[#111113] p-2 focus-within:border-blue-500/70">
+      <div className="mx-auto flex max-w-3xl items-end gap-2 rounded-lg border border-zinc-800 bg-[#111113] p-2 focus-within:border-zinc-600">
         <textarea
           ref={textareaRef}
           rows={1}
@@ -64,7 +64,7 @@ export function MessageComposer({
             resizeTextarea();
           }}
           onKeyDown={handleKeyDown}
-          placeholder="Ask a question about your documents…"
+          placeholder="Ask a question…"
           disabled={disabled}
           aria-label="Message"
           className="max-h-40 min-h-[36px] flex-1 resize-none bg-transparent px-2 py-1.5 text-sm text-zinc-100 placeholder:text-zinc-500 focus:outline-none disabled:opacity-50"
@@ -92,9 +92,6 @@ export function MessageComposer({
           </Button>
         )}
       </div>
-      <p className="mx-auto mt-1.5 max-w-3xl text-[11px] text-zinc-500">
-        Press Enter to send, Shift+Enter for a new line.
-      </p>
     </form>
   );
 }
