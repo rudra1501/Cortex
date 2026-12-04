@@ -32,7 +32,7 @@ export default function ChatPage() {
   );
   const [streamError, setStreamError] = useState<string | null>(null);
   const [hasReadyDocs, setHasReadyDocs] = useState<boolean | null>(null);
-  const [mobileSessionsOpen, setMobileSessionsOpen] = useState(false);
+  const [sessionsOpen, setSessionsOpen] = useState(false);
 
   const abortControllerRef = useRef<AbortController | null>(null);
 
@@ -228,24 +228,27 @@ export default function ChatPage() {
 
   return (
     <div className="flex h-full min-h-0">
-      {/* Desktop session sidebar */}
-      <aside className="hidden w-60 shrink-0 border-r border-zinc-800 lg:block">
-        <SessionSidebar
-          sessions={sessions}
-          activeSessionId={activeSessionId}
-          loading={sessionsLoading}
-          creating={creatingSession}
-          onSelect={(id) => void handleSelectSession(id)}
-          onCreate={() => void handleCreateSession()}
-        />
-      </aside>
+      {/* Collapsible desktop session sidebar (closed by default) */}
+      {sessionsOpen && (
+        <aside className="hidden w-60 shrink-0 border-r border-zinc-800 lg:block">
+          <SessionSidebar
+            sessions={sessions}
+            activeSessionId={activeSessionId}
+            loading={sessionsLoading}
+            creating={creatingSession}
+            onSelect={(id) => void handleSelectSession(id)}
+            onCreate={() => void handleCreateSession()}
+            onClose={() => setSessionsOpen(false)}
+          />
+        </aside>
+      )}
 
       {/* Mobile session drawer */}
-      {mobileSessionsOpen && (
+      {sessionsOpen && (
         <div className="fixed inset-0 z-40 flex lg:hidden">
           <div
             className="fixed inset-0 bg-black/70"
-            onClick={() => setMobileSessionsOpen(false)}
+            onClick={() => setSessionsOpen(false)}
           />
           <aside className="relative z-10 w-64 border-r border-zinc-800">
             <SessionSidebar
@@ -255,7 +258,7 @@ export default function ChatPage() {
               creating={creatingSession}
               onSelect={(id) => void handleSelectSession(id)}
               onCreate={() => void handleCreateSession()}
-              onCloseMobile={() => setMobileSessionsOpen(false)}
+              onClose={() => setSessionsOpen(false)}
             />
           </aside>
         </div>
@@ -267,9 +270,10 @@ export default function ChatPage() {
           <div className="flex items-center gap-2">
             <button
               type="button"
-              onClick={() => setMobileSessionsOpen(true)}
-              aria-label="Open sessions"
-              className="rounded-md p-1.5 text-zinc-400 hover:bg-zinc-800 hover:text-zinc-100 lg:hidden"
+              onClick={() => setSessionsOpen((prev) => !prev)}
+              aria-label="Toggle sessions"
+              aria-expanded={sessionsOpen}
+              className="rounded-md p-1.5 text-zinc-400 hover:bg-zinc-800 hover:text-zinc-100"
             >
               <MenuIcon className="h-4 w-4" />
             </button>
@@ -284,7 +288,6 @@ export default function ChatPage() {
             variant="ghost"
             loading={creatingSession}
             onClick={() => void handleCreateSession()}
-            className="lg:hidden"
           >
             <PlusIcon className="h-3.5 w-3.5" />
             New

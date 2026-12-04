@@ -22,7 +22,7 @@ export function SessionSidebar({
   creating,
   onSelect,
   onCreate,
-  onCloseMobile,
+  onClose,
 }: {
   sessions: ChatSession[];
   activeSessionId: string | null;
@@ -30,7 +30,7 @@ export function SessionSidebar({
   creating: boolean;
   onSelect: (id: string) => void;
   onCreate: () => void;
-  onCloseMobile?: () => void;
+  onClose?: () => void;
 }) {
   return (
     <div className="flex h-full flex-col bg-[#0d0d10]">
@@ -45,12 +45,12 @@ export function SessionSidebar({
           <PlusIcon className="h-3.5 w-3.5" />
           New chat
         </Button>
-        {onCloseMobile && (
+        {onClose && (
           <button
             type="button"
-            onClick={onCloseMobile}
+            onClick={onClose}
             aria-label="Close sessions"
-            className="rounded-md p-1.5 text-zinc-400 hover:bg-zinc-800 hover:text-zinc-100 lg:hidden"
+            className="rounded-md p-1.5 text-zinc-400 hover:bg-zinc-800 hover:text-zinc-100"
           >
             <CloseIcon className="h-4 w-4" />
           </button>
@@ -81,7 +81,7 @@ export function SessionSidebar({
                   type="button"
                   onClick={() => {
                     onSelect(session.id);
-                    onCloseMobile?.();
+                    onClose?.();
                   }}
                   className={`flex w-full items-center justify-between gap-2 rounded-md px-2.5 py-2 text-left text-xs transition-colors ${
                     active
