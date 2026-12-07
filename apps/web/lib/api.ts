@@ -85,10 +85,7 @@ export type AuthorizedFetchOptions = RequestInit & {
   skipAuth?: boolean;
 };
 
-/**
- * Performs a fetch against the Cortex API with Bearer auth and single-flight
- * access-token refresh on 401 responses.
- */
+
 export async function authorizedFetch(
   path: string,
   options: AuthorizedFetchOptions = {},
@@ -156,7 +153,6 @@ export async function extractErrorMessage(response: Response): Promise<string> {
       }
     }
   } catch {
-    // Ignore parse failure and fall back to status text.
   }
   return fallback;
 }

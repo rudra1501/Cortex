@@ -119,9 +119,7 @@ function renderTextBlock(block: string, blockKey: string): ReactNode {
   return <Fragment key={blockKey}>{nodes}</Fragment>;
 }
 
-/**
- * Lightweight, dependency-free markdown renderer using React elements only.
- */
+
 export function MarkdownText({ content }: { content: string }) {
   const segments = content.split(/(```[\s\S]*?```)/g);
 

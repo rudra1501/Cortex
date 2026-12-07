@@ -101,12 +101,10 @@ export default function AppShellLayout({ children }: { children: ReactNode }) {
 
   return (
     <div className="flex h-screen overflow-hidden bg-[#09090b] text-zinc-100">
-      {/* Desktop sidebar */}
       <aside className="hidden w-60 shrink-0 border-r border-zinc-800 md:block">
         {sidebarContent}
       </aside>
 
-      {/* Mobile slide-over drawer */}
       {mobileNavOpen && (
         <div className="fixed inset-0 z-40 flex md:hidden">
           <div
@@ -119,7 +117,6 @@ export default function AppShellLayout({ children }: { children: ReactNode }) {
         </div>
       )}
 
-      {/* Main content */}
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="flex h-12 shrink-0 items-center justify-between border-b border-zinc-800 bg-[#111113] px-4 md:hidden">
           <button

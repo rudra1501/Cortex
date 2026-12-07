@@ -41,7 +41,6 @@ function dispatchSseFrame(
     const parsed = JSON.parse(payload) as ChatStreamEvent;
     onEvent(parsed);
   } catch {
-    // Fallback if a plain text chunk is ever received.
     onEvent({ type: "delta", text: payload });
   }
 }

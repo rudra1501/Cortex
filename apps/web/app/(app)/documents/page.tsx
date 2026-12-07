@@ -77,7 +77,6 @@ export default function DocumentsPage() {
     [documents],
   );
 
-  // Poll active documents until they settle to READY or FAILED.
   useEffect(() => {
     if (activeIds.length === 0) {
       return;
@@ -117,7 +116,6 @@ export default function DocumentsPage() {
           void fetchDocuments();
         }
       } catch {
-        // Silent retry on next polling tick.
       }
     }, POLL_INTERVAL_MS);
 

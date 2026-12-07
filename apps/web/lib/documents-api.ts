@@ -17,7 +17,6 @@ export function uploadDocument(input: {
   description?: string;
 }) {
   const formData = new FormData();
-  // Append text fields before the file so @fastify/multipart populates file.fields.
   formData.append("title", input.title);
   if (input.description && input.description.trim().length > 0) {
     formData.append("description", input.description.trim());

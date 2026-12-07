@@ -209,7 +209,6 @@ export default function SettingsPage() {
         </div>
       ) : (
         <form onSubmit={handleSubmit} className="flex flex-col gap-6" noValidate>
-          {/* Chunking Section */}
           <section className="border-b border-zinc-800 pb-6">
             <div className="mb-4">
               <h2 className="text-sm font-medium text-zinc-100">Chunking</h2>
@@ -242,7 +241,6 @@ export default function SettingsPage() {
             </div>
           </section>
 
-          {/* Retrieval & Reranking Section */}
           <section className="border-b border-zinc-800 pb-6">
             <h2 className="mb-4 text-sm font-medium text-zinc-100">
               Retrieval &amp; Reranking

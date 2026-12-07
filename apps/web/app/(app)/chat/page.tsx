@@ -210,7 +210,6 @@ export default function ChatPage() {
       });
     } catch (err) {
       if (err instanceof DOMException && err.name === "AbortError") {
-        // User stopped generation intentionally; keep partial response intact.
       } else {
         const message =
           err instanceof ApiError
@@ -228,7 +227,6 @@ export default function ChatPage() {
 
   return (
     <div className="flex h-full min-h-0">
-      {/* Collapsible desktop session sidebar (closed by default) */}
       {sessionsOpen && (
         <aside className="hidden w-60 shrink-0 border-r border-zinc-800 lg:block">
           <SessionSidebar
@@ -243,7 +241,6 @@ export default function ChatPage() {
         </aside>
       )}
 
-      {/* Mobile session drawer */}
       {sessionsOpen && (
         <div className="fixed inset-0 z-40 flex lg:hidden">
           <div
@@ -264,7 +261,6 @@ export default function ChatPage() {
         </div>
       )}
 
-      {/* Active conversation pane */}
       <div className="flex min-w-0 flex-1 flex-col">
         <div className="flex h-12 shrink-0 items-center justify-between border-b border-zinc-800 bg-[#0d0d10] px-4">
           <div className="flex items-center gap-2">
