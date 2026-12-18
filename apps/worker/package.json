@@ -5,13 +5,17 @@
   "main": "index.js",
   "scripts": {
     "dev": "tsx watch src/main.ts",
-    "start": "node dist/src/main.js",
+    "build": "pnpm --filter api exec prisma generate && tsc",
+    "start": "node dist/main.js",
     "test": "tsx --test src/chunking/fixed-size.chunker.test.ts src/parsers/parser.factory.test.ts src/processors/document.processor.test.ts"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
   "dependencies": {
     "@google/genai": "^2.13.0",
     "@prisma/client": "6.16.3",

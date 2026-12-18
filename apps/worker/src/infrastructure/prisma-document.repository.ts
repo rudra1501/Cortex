@@ -8,6 +8,7 @@ export class PrismaDocumentRepository {
       },
       include: {
         retrievalConfig: true,
+        file: true,
       },
     });
   }

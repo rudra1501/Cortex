@@ -165,3 +165,51 @@ test("DP-3: invalid chunking config marks document FAILED instead of hanging", a
   assert.equal(statusUpdates.length, 2);
   assert.equal(statusUpdates[1]?.status, "FAILED");
 });
+
+test("DP-4: reads stored database file bytes without touching local disk", async () => {
+  const replacedCalls: Array<{
+    documentId: string;
+    chunks: ChunkWithEmbeddingInput[];
+    rawText: string;
+  }> = [];
+  let readFileCalled = false;
+
+  const processor = new DocumentProcessor({
+    repository: {
+      async findById() {
+        return fakeDocument({
+          storagePath: null,
+          file: {
+            id: "file-1",
+            documentId: "doc-1",
+            content: Buffer.from("Stored in Postgres!", "utf-8"),
+            createdAt: new Date(),
+          },
+        }) as never;
+      },
+      async update(_id, data) {
+        return fakeDocument(data) as never;
+      },
+    },
+    chunkRepository: {
+      async replaceChunksAndMarkReady(documentId, chunks, rawText) {
+        replacedCalls.push({ documentId, chunks, rawText });
+      },
+    },
+    readFileFn: async () => {
+      readFileCalled = true;
+      throw new Error("readFileFn should not be called when file.content exists");
+    },
+    getEmbeddingStrategyFn: () => ({
+      async generateEmbedding(text) {
+        return [text.length, 0.5, 0.25];
+      },
+    }),
+  });
+
+  await processor.process("doc-1");
+
+  assert.equal(readFileCalled, false);
+  assert.equal(replacedCalls.length, 1);
+  assert.equal(replacedCalls[0]?.rawText, "Stored in Postgres!");
+});

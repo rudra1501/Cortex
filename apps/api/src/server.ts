@@ -1,10 +1,14 @@
 import app from "./app.js";
 import "dotenv/config";
+import { prisma } from "./config/database.js";
+import { redis } from "./config/redis.js";
+import { documentQueue } from "./modules/documents/infrastructure/document.queue.js";
 
 const start = async () => {
   try {
+    const port = Number(process.env.PORT) || 3001;
     await app.listen({
-      port: 3001,
+      port,
       host: "0.0.0.0",
     });
   } catch (err) {
@@ -12,5 +16,27 @@ const start = async () => {
     process.exit(1);
   }
 };
+
+let shuttingDown = false;
+const shutdown = async (signal: string) => {
+  if (shuttingDown) {
+    return;
+  }
+  shuttingDown = true;
+  app.log.info(`Received ${signal}, shutting down gracefully`);
+  try {
+    await app.close();
+    await documentQueue.close();
+    await redis.quit();
+    await prisma.$disconnect();
+    process.exit(0);
+  } catch (err) {
+    app.log.error(err);
+    process.exit(1);
+  }
+};
+
+process.on("SIGINT", () => void shutdown("SIGINT"));
+process.on("SIGTERM", () => void shutdown("SIGTERM"));
 
 start();

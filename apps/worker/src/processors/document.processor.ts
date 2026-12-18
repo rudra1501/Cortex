@@ -57,7 +57,14 @@ export class DocumentProcessor {
         errorMessage: null,
       });
 
-      const buffer = await this.readFileFn(document.storagePath!);
+      let buffer: Buffer;
+      if (document.file?.content) {
+        buffer = Buffer.from(document.file.content);
+      } else if (document.storagePath) {
+        buffer = await this.readFileFn(document.storagePath);
+      } else {
+        throw new Error("Document has no stored file content or path");
+      }
 
       const parser = this.getParserFn(document.mimeType);
       console.log("parser document type:", parser);

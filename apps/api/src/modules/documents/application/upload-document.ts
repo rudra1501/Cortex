@@ -23,7 +23,10 @@ export class UploadDocument {
   ) {}
 
   async execute(input: UploadDocumentInput) {
-    const storagePath = await this.fileStorage.save(input.file);
+    const storagePath =
+      process.env.SAVE_LOCAL_UPLOADS === "true"
+        ? await this.fileStorage.save(input.file)
+        : undefined;
 
     // Find existing retrieval config or create one with defaults.
     const retrievalConfig =
@@ -35,7 +38,8 @@ export class UploadDocument {
         description: input.description,
       }),
       userId: input.userId,
-      storagePath,
+      ...(storagePath !== undefined && { storagePath }),
+      fileContent: new Uint8Array(input.file.buffer),
       mimeType: input.file.mimetype,
       retrievalConfigId: retrievalConfig.id,
     });
