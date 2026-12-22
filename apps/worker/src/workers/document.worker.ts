@@ -13,3 +13,7 @@ export const documentWorker = new Worker(
     connection: redis,
   },
 );
+
+documentWorker.on("error", (err) => {
+  console.error("[Worker] Document worker error:", err.message);
+});

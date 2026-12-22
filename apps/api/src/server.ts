@@ -1,5 +1,5 @@
-import app from "./app.js";
 import "dotenv/config";
+import app from "./app.js";
 import { prisma } from "./config/database.js";
 import { redis } from "./config/redis.js";
 import { documentQueue } from "./modules/documents/infrastructure/document.queue.js";
