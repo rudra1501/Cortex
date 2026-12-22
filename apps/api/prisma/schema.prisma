@@ -61,9 +61,18 @@ model Document {
   retrievalConfig   RetrievalConfig? @relation(fields: [retrievalConfigId], references: [id], onDelete: SetNull)
 
   chunks Chunk[]
+  file   DocumentFile?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+}
+
+model DocumentFile {
+  id         String   @id @default(cuid())
+  documentId String   @unique
+  document   Document @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  content    Bytes
+  createdAt  DateTime @default(now())
 }
 
 model Chunk {

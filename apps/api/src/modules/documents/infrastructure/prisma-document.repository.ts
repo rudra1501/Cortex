@@ -6,6 +6,7 @@ export class PrismaDocumentRepository {
     description?: string;
     userId: string;
     storagePath?: string;
+    fileContent?: Uint8Array<ArrayBuffer>;
     mimeType: string;
     retrievalConfigId?: string;
   }) {
@@ -17,6 +18,13 @@ export class PrismaDocumentRepository {
         }),
         ...(input.storagePath !== undefined && {
           storagePath: input.storagePath,
+        }),
+        ...(input.fileContent !== undefined && {
+          file: {
+            create: {
+              content: input.fileContent,
+            },
+          },
         }),
         mimeType: input.mimeType,
         userId: input.userId,
@@ -42,6 +50,21 @@ export class PrismaDocumentRepository {
     return prisma.document.findUnique({
       where: {
         id,
+      },
+    });
+  }
+
+  async findByIdWithFilePresence(id: string) {
+    return prisma.document.findUnique({
+      where: {
+        id,
+      },
+      include: {
+        file: {
+          select: {
+            id: true,
+          },
+        },
       },
     });
   }

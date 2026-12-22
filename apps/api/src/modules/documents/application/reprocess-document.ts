@@ -16,13 +16,13 @@ export class ReprocessDocument {
   ) { }
 
   async execute({ id, userId }: ReprocessDocumentInput) {
-    const document = await this.documentRepository.findById(id);
+    const document = await this.documentRepository.findByIdWithFilePresence(id);
 
     if (!document || document.userId !== userId) {
       throw new Error("Document not found");
     }
 
-    if (!document.storagePath) {
+    if (!document.storagePath && !document.file) {
       throw new Error("Document has no stored file and cannot be reprocessed");
     }
 

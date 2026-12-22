@@ -1,23 +1,8 @@
 import Fastify from "fastify";
 import "dotenv/config";
-import "./workers/document.worker.js";
-
-// import type { EmbeddingStrategy } from "./embeddings/EmbeddingStrategy.js";
-// import { EmbeddingService } from "./embeddings/embedding.service.js";
-
-// const strategy: EmbeddingStrategy =
-//   new EmbeddingService();
-
-// const embedding =
-//   await strategy.generateEmbedding(
-//     "Hello world",
-//   );
-
-// console.log(
-//   "Embedding dimensions:",
-//   embedding.length,
-// );
-
+import { documentWorker } from "./workers/document.worker.js";
+import { prisma } from "./infrastructure/prisma.js";
+import { redis } from "./config/redis.js";
 
 const app = Fastify({
   logger: true,
@@ -31,8 +16,9 @@ app.get("/health", async () => {
 
 const start = async () => {
   try {
+    const port = Number(process.env.PORT) || 3002;
     await app.listen({
-      port: 3002,
+      port,
       host: "0.0.0.0",
     });
   } catch (err) {
@@ -40,5 +26,27 @@ const start = async () => {
     process.exit(1);
   }
 };
+
+let shuttingDown = false;
+const shutdown = async (signal: string) => {
+  if (shuttingDown) {
+    return;
+  }
+  shuttingDown = true;
+  app.log.info(`Received ${signal}, shutting down worker gracefully`);
+  try {
+    await documentWorker.close();
+    await app.close();
+    await redis.quit();
+    await prisma.$disconnect();
+    process.exit(0);
+  } catch (err) {
+    app.log.error(err);
+    process.exit(1);
+  }
+};
+
+process.on("SIGINT", () => void shutdown("SIGINT"));
+process.on("SIGTERM", () => void shutdown("SIGTERM"));
 
 start();

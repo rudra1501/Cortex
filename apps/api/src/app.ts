@@ -8,6 +8,7 @@ import { DocumentQueueService } from "./modules/documents/infrastructure/documen
 import multipart from "@fastify/multipart";
 import chatRoutes from "./modules/chat/presentation/chat.routes.js";
 import retrievalConfigRoutes from "./modules/retrieval-config/presentation/retrieval-config.routes.js";
+import { wakeWorker } from "./modules/shared/workerWakeup.js";
 
 const app = Fastify({
   logger: true,
@@ -49,16 +50,18 @@ await app.register(retrievalConfigRoutes, {
   prefix: "/retrieval-config",
 });
 
-app.get("/test-queue", async (_request, reply) => {
-  const queueService = new DocumentQueueService();
+if (process.env.NODE_ENV !== "production") {
+  app.get("/test-queue", async (_request, reply) => {
+    const queueService = new DocumentQueueService();
 
-  await queueService.enqueue("test-123");
+    await queueService.enqueue("test-123");
 
-  return reply.send({
-    success: true,
-    message: "Job queued",
+    return reply.send({
+      success: true,
+      message: "Job queued",
+    });
   });
-});
+}
 
 app.get(
   "/me",
@@ -66,6 +69,7 @@ app.get(
     preHandler: [app.authenticate],
   },
   async (request) => {
+    wakeWorker();
     return request.user;
   },
 );
