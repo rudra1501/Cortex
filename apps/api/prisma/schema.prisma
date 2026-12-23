@@ -135,13 +135,13 @@ model RetrievalConfig {
 
   topK Int @default(5)
 
-  similarityThreshold Float @default(0.75)
+  similarityThreshold Float @default(0.3)
 
   embeddingStrategy EmbeddingStrategy @default(GEMINI)
 
-  retrievalStrategy RetrievalStrategy @default(VECTOR)
+  retrievalStrategy RetrievalStrategy @default(HYBRID)
 
-  enableReranking  Boolean @default(false)
+  enableReranking  Boolean @default(true)
 
   rerankCandidateK Int     @default(20)
 
