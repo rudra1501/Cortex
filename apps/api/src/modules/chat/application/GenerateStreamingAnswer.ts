@@ -15,18 +15,25 @@ import { MessageRole } from "@prisma/client";
 
 import { GeminiGenerationStrategy } from "../infrastructure/strategies/GeminiGenerationStrategy.js";
 import { PrismaChatMessageRepository } from "../infrastructure/repositories/PrismaChatMessageRepository.js";
+import { PrismaChatSessionRepository } from "../infrastructure/repositories/PrismaChatSessionRepository.js";
 import { PrismaRetrievalConfigRepository } from "../../retrieval-config/infrastructure/prisma-retrieval-config.repository.js";
 import { getRetrievalStrategy } from "../../retrieval/infrastructure/strategies/retrieval.strategy.factory.js";
 import { stageLog, elapsed } from "../../shared/stageLog.js";
+import {
+  persistGeneratedTitle,
+  type SessionTitleGenerator,
+} from "./GenerateSessionTitle.js";
 
 type GenerateStreamingAnswerInput = {
   question: string;
   userId: string;
   sessionId: string;
   requestId?: string;
+  shouldGenerateTitle?: boolean;
 };
 
 export type ChatStreamEvent =
+  | { type: "title"; sessionId: string; title: string }
   | { type: "sources"; sources: ContextSource[] }
   | { type: "delta"; text: string }
   | { type: "done" }
@@ -38,6 +45,8 @@ export class GenerateStreamingAnswer {
 
   private readonly messageRepository =
     new PrismaChatMessageRepository();
+  private readonly sessionRepository =
+    new PrismaChatSessionRepository();
   private readonly configRepository =
     new PrismaRetrievalConfigRepository();
 
@@ -46,6 +55,7 @@ export class GenerateStreamingAnswer {
     private readonly contextBuilder: ContextBuilder,
     private readonly buildPrompt: BuildPrompt,
     private readonly reranker?: Reranker,
+    private readonly titleGenerator?: SessionTitleGenerator,
   ) { }
 
   async *execute({
@@ -53,6 +63,7 @@ export class GenerateStreamingAnswer {
     userId,
     sessionId,
     requestId,
+    shouldGenerateTitle = false,
   }: GenerateStreamingAnswerInput): AsyncGenerator<ChatStreamEvent> {
     const tRequest0 = performance.now();
 
@@ -65,6 +76,11 @@ export class GenerateStreamingAnswer {
     stageLog(requestId, "message.user.save", {
       durationMs: elapsed(tUserMsg0),
     });
+
+    const titlePromise =
+      shouldGenerateTitle && this.titleGenerator
+        ? this.titleGenerator.generate(question, requestId)
+        : undefined;
 
     const embedding =
       await this.embedQuery.execute(question, requestId);
@@ -159,6 +175,16 @@ export class GenerateStreamingAnswer {
     stageLog(requestId, "message.assistant.save", {
       durationMs: elapsed(tAssistantMsg0),
     });
+
+    const title = await persistGeneratedTitle(
+      titlePromise,
+      sessionId,
+      this.sessionRepository,
+    );
+
+    if (title !== undefined) {
+      yield { type: "title", sessionId, title };
+    }
 
     stageLog(requestId, "request.total", {
       durationMs: elapsed(tRequest0),
