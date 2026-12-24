@@ -65,6 +65,7 @@ export type ChatMessage = {
 };
 
 export type ChatStreamEvent =
+  | { type: "title"; sessionId: string; title: string }
   | { type: "sources"; sources: ContextSource[] }
   | { type: "delta"; text: string }
   | { type: "done" }

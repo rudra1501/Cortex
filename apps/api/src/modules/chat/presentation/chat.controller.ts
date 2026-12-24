@@ -95,6 +95,7 @@ export const chatController = {
         sessionId: body.sessionId,
         userId: request.user.userId,
         requestId: request.id,
+        shouldGenerateTitle: session.title === null,
       });
 
       return reply.send(response);
@@ -160,6 +161,7 @@ export const chatController = {
         userId: request.user.userId,
         sessionId: body.sessionId,
         requestId: request.id,
+        shouldGenerateTitle: session.title === null,
       })) {
         if (reply.raw.destroyed) {
           break;

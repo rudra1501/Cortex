@@ -20,20 +20,35 @@ import { GoogleGenAI } from "@google/genai";
 
 import { GeminiReranker } from "../../retrieval/application/GeminiReranker.js";
 import type { Reranker } from "../../retrieval/application/Reranker.js";
+import { SessionTitleGenerator } from "../application/GenerateSessionTitle.js";
 
-/**
- * Reranking is opt-in per user; without an API key it is simply unavailable
- * and the pipeline keeps the retrieval order.
- */
-function createReranker(): Reranker | undefined {
+function createGeminiClient(): GoogleGenAI | undefined {
   const apiKey = process.env.GEMINI_API_KEY;
 
   if (!apiKey) {
     return undefined;
   }
 
-  return new GeminiReranker({
-    client: new GoogleGenAI({ apiKey }),
+  return new GoogleGenAI({ apiKey });
+}
+
+/**
+ * Reranking is opt-in per user; without an API key it is simply unavailable
+ * and the pipeline keeps the retrieval order.
+ */
+function createReranker(): Reranker | undefined {
+  const client = createGeminiClient();
+
+  if (!client) {
+    return undefined;
+  }
+
+  return new GeminiReranker({ client });
+}
+
+function createTitleGenerator(): SessionTitleGenerator {
+  return new SessionTitleGenerator({
+    client: createGeminiClient(),
   });
 }
 
@@ -52,6 +67,7 @@ export function createGenerateAnswerUseCase() {
     ),
 
     createReranker(),
+    createTitleGenerator(),
   );
 }
 
@@ -85,6 +101,7 @@ export function createGenerateStreamingAnswerUseCase() {
     new BuildPrompt(),
 
     createReranker(),
+    createTitleGenerator(),
   );
 }
 

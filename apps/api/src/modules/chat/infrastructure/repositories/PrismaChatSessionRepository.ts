@@ -27,4 +27,18 @@ export class PrismaChatSessionRepository {
       },
     });
   }
+
+  async setTitleIfUnset(id: string, title: string): Promise<boolean> {
+    const result = await prisma.chatSession.updateMany({
+      where: {
+        id,
+        title: null,
+      },
+      data: {
+        title,
+      },
+    });
+
+    return result.count > 0;
+  }
 }

@@ -189,7 +189,21 @@ export default function ChatPage() {
         question,
         signal: controller.signal,
         onEvent(event) {
-          if (event.type === "sources") {
+          if (event.type === "title") {
+            setSessions((prev) => {
+              const updatedAt = new Date().toISOString();
+              const updated = prev.map((s) =>
+                s.id === event.sessionId
+                  ? { ...s, title: event.title, updatedAt }
+                  : s,
+              );
+              return updated.sort(
+                (a, b) =>
+                  new Date(b.updatedAt).getTime() -
+                  new Date(a.updatedAt).getTime(),
+              );
+            });
+          } else if (event.type === "sources") {
             setMessages((prev) =>
               prev.map((m) =>
                 m.id === assistantMsgId ? { ...m, sources: event.sources } : m,

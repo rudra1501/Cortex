@@ -9,7 +9,12 @@ import {
 import type { BuildPrompt } from "../../prompt/application/BuildPrompt.js";
 
 import type { GenerateResponse } from "./GenerateResponse.js";
+import {
+  persistGeneratedTitle,
+  type SessionTitleGenerator,
+} from "./GenerateSessionTitle.js";
 import { PrismaChatMessageRepository } from "../infrastructure/repositories/PrismaChatMessageRepository.js";
+import { PrismaChatSessionRepository } from "../infrastructure/repositories/PrismaChatSessionRepository.js";
 import { MessageRole } from "@prisma/client";
 import { PrismaRetrievalConfigRepository } from "../../retrieval-config/infrastructure/prisma-retrieval-config.repository.js";
 import { getRetrievalStrategy } from "../../retrieval/infrastructure/strategies/retrieval.strategy.factory.js";
@@ -20,10 +25,12 @@ type GenerateAnswerInput = {
   userId: string;
   sessionId: string;
   requestId?: string;
+  shouldGenerateTitle?: boolean;
 };
 
 export class GenerateAnswer {
   private readonly messageRepository = new PrismaChatMessageRepository();
+  private readonly sessionRepository = new PrismaChatSessionRepository();
   private readonly configRepository = new PrismaRetrievalConfigRepository();
 
   constructor(
@@ -32,9 +39,16 @@ export class GenerateAnswer {
     private readonly buildPrompt: BuildPrompt,
     private readonly generateResponse: GenerateResponse,
     private readonly reranker?: Reranker,
+    private readonly titleGenerator?: SessionTitleGenerator,
   ) {}
 
-  async execute({ question, userId, sessionId, requestId }: GenerateAnswerInput) {
+  async execute({
+    question,
+    userId,
+    sessionId,
+    requestId,
+    shouldGenerateTitle = false,
+  }: GenerateAnswerInput) {
     const tRequest0 = performance.now();
 
     const tUserMsg0 = performance.now();
@@ -46,6 +60,11 @@ export class GenerateAnswer {
     stageLog(requestId, "message.user.save", {
       durationMs: elapsed(tUserMsg0),
     });
+
+    const titlePromise =
+      shouldGenerateTitle && this.titleGenerator
+        ? this.titleGenerator.generate(question, requestId)
+        : undefined;
 
     const tConfig0 = performance.now();
     const config = await this.configRepository.findOrCreateByUserId(userId);
@@ -117,6 +136,12 @@ export class GenerateAnswer {
       durationMs: elapsed(tAssistantMsg0),
     });
 
+    const title = await persistGeneratedTitle(
+      titlePromise,
+      sessionId,
+      this.sessionRepository,
+    );
+
     stageLog(requestId, "request.total", {
       durationMs: elapsed(tRequest0),
     });
@@ -124,6 +149,7 @@ export class GenerateAnswer {
     return {
       answer,
       sources: context.sources,
+      ...(title !== undefined && { title }),
     };
   }
 }
